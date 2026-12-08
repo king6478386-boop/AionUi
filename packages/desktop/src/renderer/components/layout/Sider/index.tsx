@@ -33,8 +33,8 @@ const Sider: React.FC<SiderProps> = ({ onSessionClick, collapsed = false }) => {
   const [isBatchMode, setIsBatchMode] = useState(false);
   const isSettings = pathname.startsWith('/settings');
   const lastNonSettingsPathRef = useRef('/guid');
-  const showLogout =
-    typeof window !== 'undefined' && !(window as { electronAPI?: unknown }).electronAPI && status === 'authenticated';
+  // Login is disabled in this fork, so there is no session to log out of.
+  const showLogout = false && status === 'authenticated';
 
   useEffect(() => {
     if (!pathname.startsWith('/settings')) {
