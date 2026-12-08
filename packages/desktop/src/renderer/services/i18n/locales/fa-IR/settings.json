@@ -1414,5 +1414,24 @@
   "crossSessionMessageDesc": "به عامل‌ها اجازه می‌دهد به گفتگوهای دیگر شما پیام بفرستند. با خاموش کردن، منشن @@ در کادر ورودی نیز غیرفعال می‌شود.",
   "crossSessionMessageDisabledBanner": "پیام‌های بین گفتگوها خاموش است، منشن @@ در دسترس نیست.",
   "crossSessionMessageResume": "روشن کردن دوباره",
-  "crossSessionMessageUpdateFailed": "به‌روزرسانی تنظیم پیام‌های بین گفتگوها ناموفق بود"
+  "crossSessionMessageUpdateFailed": "به‌روزرسانی تنظیم پیام‌های بین گفتگوها ناموفق بود",
+  "localUpdate": {
+    "entry": "Check version",
+    "title": "Version & updates",
+    "currentVersion": "Current version",
+    "upstreamVersion": "Latest upstream version",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "Up to date with upstream",
+    "hasUpdate": "{{count}} new upstream commit(s)",
+    "updateNow": "Update now",
+    "updating": "Updating in the background: merging and rebuilding takes about 5–10 minutes, then AionUi restarts automatically. You can keep using it meanwhile.",
+    "started": "Update started; AionUi will restart when done",
+    "alreadyRunning": "An update is already in progress",
+    "startFailed": "Could not start update: {{reason}}",
+    "checkFailed": "Check failed: {{reason}}",
+    "lastResult": "Last update log",
+    "openLogs": "Open logs",
+    "close": "Close"
+  }
 }

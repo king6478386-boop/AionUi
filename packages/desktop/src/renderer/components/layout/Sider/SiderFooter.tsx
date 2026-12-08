@@ -4,13 +4,17 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tooltip } from '@arco-design/web-react';
-import { ArrowCircleLeft, CloseOne, Moon, SettingTwo, SunOne } from '@icon-park/react';
+import { ArrowCircleLeft, CloseOne, Moon, Refresh, SettingTwo, SunOne } from '@icon-park/react';
 import classNames from 'classnames';
 import { iconColors } from '@renderer/styles/colors';
 import type { SiderTooltipProps } from '@renderer/utils/ui/siderTooltip';
+import LocalUpdateModal from '@renderer/components/settings/LocalUpdateModal';
+
+// Local self-build updater only exists in the Electron shell.
+const isDesktopShell = typeof window !== 'undefined' && Boolean((window as { electronAPI?: unknown }).electronAPI);
 
 interface SiderFooterProps {
   isMobile: boolean;
@@ -36,6 +40,7 @@ const SiderFooter: React.FC<SiderFooterProps> = ({
   onLogoutClick,
 }) => {
   const { t } = useTranslation();
+  const [updateModalVisible, setUpdateModalVisible] = useState(false);
 
   const settingsIcon = isSettings ? (
     <ArrowCircleLeft
@@ -79,6 +84,22 @@ const SiderFooter: React.FC<SiderFooterProps> = ({
             </span>
           </div>
         </Tooltip>
+        {isDesktopShell && (
+          <Tooltip {...siderTooltipProps} content={t('settings.localUpdate.entry')} position='right'>
+            <div
+              onClick={() => setUpdateModalVisible(true)}
+              data-testid='local-update-entry'
+              className={classNames(
+                'h-34px shrink-0 flex items-center justify-center cursor-pointer rd-0.5rem transition-colors text-t-secondary hover:bg-fill-3 hover:text-t-primary active:bg-fill-4',
+                collapsed ? 'w-full' : 'w-40px',
+                isMobile && 'sider-footer-btn-mobile'
+              )}
+              aria-label={t('settings.localUpdate.entry')}
+            >
+              <Refresh theme='outline' size='16' fill='currentColor' className='block leading-none' />
+            </div>
+          </Tooltip>
+        )}
         {showLogout && onLogoutClick && (
           <Tooltip {...siderTooltipProps} content={t('settings.googleLogout')} position='right'>
             <div
@@ -127,6 +148,7 @@ const SiderFooter: React.FC<SiderFooterProps> = ({
           </Tooltip>
         )}
       </div>
+      {isDesktopShell && <LocalUpdateModal visible={updateModalVisible} onClose={() => setUpdateModalVisible(false)} />}
     </div>
   );
 };

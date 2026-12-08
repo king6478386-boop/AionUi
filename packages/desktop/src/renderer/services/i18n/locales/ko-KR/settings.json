@@ -1416,5 +1416,24 @@
   "crossSessionMessageDesc": "에이전트가 다른 대화로 메시지를 보낼 수 있게 합니다. 끄면 입력창의 @@ 대화 멘션도 비활성화됩니다.",
   "crossSessionMessageDisabledBanner": "대화 간 메시지가 꺼져 있어 입력창의 @@ 대화 멘션을 사용할 수 없습니다.",
   "crossSessionMessageResume": "다시 켜기",
-  "crossSessionMessageUpdateFailed": "대화 간 메시지 설정 업데이트에 실패했습니다"
+  "crossSessionMessageUpdateFailed": "대화 간 메시지 설정 업데이트에 실패했습니다",
+  "localUpdate": {
+    "entry": "Check version",
+    "title": "Version & updates",
+    "currentVersion": "Current version",
+    "upstreamVersion": "Latest upstream version",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "Up to date with upstream",
+    "hasUpdate": "{{count}} new upstream commit(s)",
+    "updateNow": "Update now",
+    "updating": "Updating in the background: merging and rebuilding takes about 5–10 minutes, then AionUi restarts automatically. You can keep using it meanwhile.",
+    "started": "Update started; AionUi will restart when done",
+    "alreadyRunning": "An update is already in progress",
+    "startFailed": "Could not start update: {{reason}}",
+    "checkFailed": "Check failed: {{reason}}",
+    "lastResult": "Last update log",
+    "openLogs": "Open logs",
+    "close": "Close"
+  }
 }

@@ -1599,6 +1599,30 @@ export interface IWebUIStartResult {
   initialPassword?: string;
 }
 
+export type ILocalUpdateStatus = {
+  currentVersion: string;
+  currentCommit?: string;
+  upstreamVersion?: string;
+  hasUpdate: boolean;
+  newCommits: number;
+  /** "<short sha> <subject>" lines, newest first, at most 10. */
+  commits: string[];
+  /** True while update-aionui.sh is running (its lock dir exists). */
+  updating: boolean;
+  lastLogLine?: string;
+  checkedAt?: number;
+  error?: string;
+};
+
+export type ILocalUpdateRunResult = { started: boolean; reason?: string };
+
+// Local self-build updater (no-login fork) — see process/bridge/localUpdateBridge.ts
+export const localUpdate = {
+  check: bridge.buildProvider<ILocalUpdateStatus, void>('local-update.check'),
+  run: bridge.buildProvider<ILocalUpdateRunResult, void>('local-update.run'),
+  openLogs: bridge.buildProvider<void, void>('local-update.open-logs'),
+};
+
 export const webui = {
   getStatus: bridge.buildProvider<IWebUIStatus, void>('webui.get-status'),
   start: bridge.buildProvider<IWebUIStartResult, { port?: number; allowRemote?: boolean }>('webui.start'),

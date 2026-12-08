@@ -28,13 +28,13 @@ const Sider: React.FC<SiderProps> = ({ onSessionClick, collapsed = false }) => {
 
   const navigate = useNavigate();
   const { closePreview, clearPreviewForScope } = usePreviewContext();
-  const { logout, status } = useAuth();
+  const { logout } = useAuth();
   const { theme, setTheme } = useThemeContext();
   const [isBatchMode, setIsBatchMode] = useState(false);
   const isSettings = pathname.startsWith('/settings');
   const lastNonSettingsPathRef = useRef('/guid');
   // Login is disabled in this fork, so there is no session to log out of.
-  const showLogout = false && status === 'authenticated';
+  const showLogout = false;
 
   useEffect(() => {
     if (!pathname.startsWith('/settings')) {

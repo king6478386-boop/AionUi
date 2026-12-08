@@ -1416,5 +1416,24 @@
   "crossSessionMessageDesc": "エージェントが他の会話にメッセージを送れるようにします。オフにすると入力欄の @@ 会話メンションも無効になります。",
   "crossSessionMessageDisabledBanner": "会話間メッセージはオフです。入力欄の @@ 会話メンションは使用できません。",
   "crossSessionMessageResume": "再度オンにする",
-  "crossSessionMessageUpdateFailed": "会話間メッセージ設定の更新に失敗しました"
+  "crossSessionMessageUpdateFailed": "会話間メッセージ設定の更新に失敗しました",
+  "localUpdate": {
+    "entry": "Check version",
+    "title": "Version & updates",
+    "currentVersion": "Current version",
+    "upstreamVersion": "Latest upstream version",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "upToDate": "Up to date with upstream",
+    "hasUpdate": "{{count}} new upstream commit(s)",
+    "updateNow": "Update now",
+    "updating": "Updating in the background: merging and rebuilding takes about 5–10 minutes, then AionUi restarts automatically. You can keep using it meanwhile.",
+    "started": "Update started; AionUi will restart when done",
+    "alreadyRunning": "An update is already in progress",
+    "startFailed": "Could not start update: {{reason}}",
+    "checkFailed": "Check failed: {{reason}}",
+    "lastResult": "Last update log",
+    "openLogs": "Open logs",
+    "close": "Close"
+  }
 }

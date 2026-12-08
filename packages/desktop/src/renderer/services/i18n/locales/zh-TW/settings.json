@@ -1416,5 +1416,24 @@
   "crossSessionMessageDesc": "允許 Agent 向你的其他對話傳送訊息。關閉後，輸入框的 @@ 對話提及與投遞功能會同時停用。",
   "crossSessionMessageDisabledBanner": "跨對話訊息已關閉，輸入框的 @@ 對話提及不可用。",
   "crossSessionMessageResume": "重新開啟",
-  "crossSessionMessageUpdateFailed": "跨對話訊息設定更新失敗"
+  "crossSessionMessageUpdateFailed": "跨對話訊息設定更新失敗",
+  "localUpdate": {
+    "entry": "檢查版本",
+    "title": "版本與更新",
+    "currentVersion": "目前版本",
+    "upstreamVersion": "官方最新版本",
+    "check": "檢查更新",
+    "checking": "正在檢查…",
+    "upToDate": "已經是最新程式碼",
+    "hasUpdate": "官方有 {{count}} 個新提交",
+    "updateNow": "立即更新",
+    "updating": "正在背景更新：合併程式碼、重新打包，大約 5–10 分鐘，完成後 AionUi 會自動重新啟動。期間可以繼續使用。",
+    "started": "已開始更新，完成後會自動重新啟動",
+    "alreadyRunning": "已經有一個更新正在進行",
+    "startFailed": "無法開始更新：{{reason}}",
+    "checkFailed": "檢查失敗：{{reason}}",
+    "lastResult": "上次更新紀錄",
+    "openLogs": "查看日誌",
+    "close": "關閉"
+  }
 }
