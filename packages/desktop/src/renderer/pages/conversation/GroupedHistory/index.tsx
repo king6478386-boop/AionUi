@@ -20,6 +20,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import WorkspaceCollapse from '../components/WorkspaceCollapse';
 import ConversationRow from './ConversationRow';
+import ProjectGroupTree from './ProjectGroupTree';
 import SortableConversationRow from './SortableConversationRow';
 import { useBatchSelection } from './hooks/useBatchSelection';
 import { useConversationActions } from './hooks/useConversationActions';
@@ -416,17 +417,31 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
         {/* L1: Projects section — workspace folders, peer to conversations */}
         {projectGroups.length > 0 && (
           <div className='min-w-0'>
-            {!collapsed && <SectionLabel sectionKey='projects' label={t('conversation.history.projectsSection')} />}
-            {!collapsedSections.has('projects') &&
-              projectGroups.map((group) => {
+            <ProjectGroupTree
+              projects={projectGroups}
+              collapsed={collapsed}
+              sectionCollapsed={collapsedSections.has('projects')}
+              isMobile={isMobile}
+              dragDisabled={batchMode}
+              renderSectionLabel={(trailing) => (
+                <SectionLabel
+                  sectionKey='projects'
+                  label={t('conversation.history.projectsSection')}
+                  trailing={trailing}
+                />
+              )}
+              renderProject={(group, moveToGroupMenu) => {
                 const projectMenu = (
                   <Menu
                     onClickMenuItem={(key) => {
                       if (key === 'archive') {
                         handleArchiveProject(group.displayName, group.conversations);
+                      } else {
+                        moveToGroupMenu.onMenuItemClick(key);
                       }
                     }}
                   >
+                    {moveToGroupMenu.node}
                     <Menu.Item key='archive'>
                       <span className='flex items-center gap-8px'>
                         <FolderClose theme='outline' size='14' />
@@ -501,7 +516,8 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
                     </WorkspaceCollapse>
                   </div>
                 );
-              })}
+              }}
+            />
           </div>
         )}
 

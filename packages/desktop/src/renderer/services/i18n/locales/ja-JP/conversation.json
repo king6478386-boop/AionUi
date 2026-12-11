@@ -89,7 +89,19 @@
     "archiveProject": "Archive project",
     "archiveProjectTitle": "Archive project",
     "archiveProjectConfirm": "Archive project \"{{name}}\"? Its {{count}} conversation(s) will be archived too. You can restore or delete them from Archived in Settings.",
-    "archiving": "Archiving..."
+    "archiving": "Archiving...",
+    "newProjectGroup": "New project group",
+    "newProjectSubgroup": "New subgroup",
+    "newProjectGroupEllipsis": "New group…",
+    "renameProjectGroup": "Rename group",
+    "deleteProjectGroup": "Delete group",
+    "deleteProjectGroupConfirm": "Delete group \"{{name}}\"? Projects and subgroups inside it will move up one level. No projects or conversations will be deleted or archived.",
+    "projectGroupNamePlaceholder": "Enter a group name",
+    "projectGroupActions": "Group actions",
+    "projectGroupDepthLimit": "Groups can be nested up to {{max}} levels",
+    "moveToProjectGroup": "Move to group",
+    "removeFromProjectGroup": "Remove from group",
+    "dropToRemoveFromProjectGroup": "Drop here to remove from group"
   },
   "historySearch": {
     "tooltip": "メッセージを検索",

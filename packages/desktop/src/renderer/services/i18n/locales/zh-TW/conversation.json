@@ -89,7 +89,19 @@
     "archiveProject": "歸檔專案",
     "archiveProjectTitle": "歸檔專案",
     "archiveProjectConfirm": "確定歸檔專案「{{name}}」嗎？專案下的 {{count}} 個對話也會一起歸檔。歸檔後可在設定的歸檔頁恢復或刪除。",
-    "archiving": "歸檔中..."
+    "archiving": "歸檔中...",
+    "newProjectGroup": "新增專案分組",
+    "newProjectSubgroup": "新增子分組",
+    "newProjectGroupEllipsis": "新增分組…",
+    "renameProjectGroup": "重新命名分組",
+    "deleteProjectGroup": "刪除分組",
+    "deleteProjectGroupConfirm": "確定刪除分組「{{name}}」嗎？其中的專案和子分組會移到上一層，不會刪除或歸檔任何專案和對話。",
+    "projectGroupNamePlaceholder": "請輸入分組名稱",
+    "projectGroupActions": "分組操作",
+    "projectGroupDepthLimit": "分組最多巢狀 {{max}} 層",
+    "moveToProjectGroup": "移動到分組",
+    "removeFromProjectGroup": "移出分組",
+    "dropToRemoveFromProjectGroup": "拖到這裡移出分組"
   },
   "historySearch": {
     "tooltip": "搜尋訊息",
