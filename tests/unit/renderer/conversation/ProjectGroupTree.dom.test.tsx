@@ -14,7 +14,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 import ProjectGroupTree from '@/renderer/pages/conversation/GroupedHistory/ProjectGroupTree';
-import type { MoveToGroupMenu } from '@/renderer/pages/conversation/GroupedHistory/ProjectGroupTree';
+import type { ProjectRenderExtras } from '@/renderer/pages/conversation/GroupedHistory/ProjectGroupTree';
 import { PROJECT_GROUPS_STORAGE_KEY } from '@/renderer/pages/conversation/GroupedHistory/hooks/useProjectGroups';
 import { parseProjectGroupState } from '@/renderer/pages/conversation/GroupedHistory/utils/projectGroupHelpers';
 
@@ -33,7 +33,7 @@ const renderTree = (
   overrides: Partial<React.ComponentProps<typeof ProjectGroupTree<Project>>> = {},
   { withMenus = false }: { withMenus?: boolean } = {}
 ) => {
-  const menus = new Map<string, MoveToGroupMenu>();
+  const menus = new Map<string, ProjectRenderExtras>();
   const result = render(
     <ProjectGroupTree<Project>
       projects={PROJECTS}
@@ -47,12 +47,13 @@ const renderTree = (
           {trailing}
         </div>
       )}
-      renderProject={(project, moveToGroupMenu) => {
-        menus.set(project.workspace, moveToGroupMenu);
+      renderProject={(project, extras) => {
+        menus.set(project.workspace, extras);
         return (
           <div data-testid='project'>
             {project.displayName}
-            {withMenus && <Menu data-testid={`menu-${project.displayName}`}>{moveToGroupMenu.node}</Menu>}
+            <div data-testid={`header-${project.displayName}`}>{extras.header}</div>
+            {withMenus && <Menu data-testid={`menu-${project.displayName}`}>{extras.menuItems}</Menu>}
           </div>
         );
       }}
@@ -203,6 +204,41 @@ describe('ProjectGroupTree', () => {
     expect(stored().groups).toEqual([{ id: 'g2', name: 'Client', parentId: null, order: 0 }]);
     expect(stored().assignments).toEqual({ '/w/gamma': 'g2' });
     expect(projectOrder()).toEqual(['gamma', 'alpha', 'beta']);
+  });
+
+  it('shows a project note after the name and edits it from the project menu', async () => {
+    seed({
+      version: 1,
+      groups: [],
+      assignments: {},
+      collapsedGroupIds: [],
+      notes: { '/w/alpha': 'Sidebar fork' },
+    });
+    const { menus } = renderTree({}, { withMenus: true });
+    expect(screen.getByTestId('header-alpha').textContent).toBe('alphaSidebar fork');
+    expect(screen.getByTestId('header-beta').textContent).toBe('beta');
+    expect(screen.getByTestId('menu-alpha').textContent).toContain('conversation.history.editProjectNote');
+    expect(screen.getByTestId('menu-beta').textContent).toContain('conversation.history.addProjectNote');
+
+    // Add a note to beta through the modal.
+    act(() => {
+      expect(menus.get('/w/beta')?.onMenuItemClick('edit-project-note')).toBe(true);
+    });
+    const input = await screen.findByPlaceholderText('conversation.history.projectNotePlaceholder');
+    fireEvent.change(input, { target: { value: '  Game   server \n tools ' } });
+    fireEvent.click(screen.getByText('conversation.history.saveName'));
+    await waitFor(() => expect(screen.getByTestId('header-beta').textContent).toBe('betaGame server tools'));
+    expect(stored().notes).toEqual({ '/w/alpha': 'Sidebar fork', '/w/beta': 'Game server tools' });
+
+    // Clearing the input removes the note.
+    act(() => {
+      menus.get('/w/alpha')?.onMenuItemClick('edit-project-note');
+    });
+    const alphaInput = await screen.findByDisplayValue('Sidebar fork');
+    fireEvent.change(alphaInput, { target: { value: '' } });
+    fireEvent.click(screen.getByText('conversation.history.saveName'));
+    await waitFor(() => expect(screen.getByTestId('header-alpha').textContent).toBe('alpha'));
+    expect(stored().notes).toEqual({ '/w/beta': 'Game server tools' });
   });
 
   it('keeps rendering when stored data is corrupted', () => {

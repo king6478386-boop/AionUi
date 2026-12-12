@@ -15,6 +15,7 @@ import {
   parseProjectGroupState,
   renameProjectGroup,
   serializeProjectGroupState,
+  setProjectNote,
   toggleProjectGroupCollapsed,
 } from '../utils/projectGroupHelpers';
 import type { ProjectGroup, ProjectGroupState } from '../utils/projectGroupHelpers';
@@ -130,6 +131,11 @@ export const useProjectGroups = () => {
     [update]
   );
 
+  const setNote = useCallback(
+    (workspace: string, note: string) => update((prev) => setProjectNote(prev, workspace, note)),
+    [update]
+  );
+
   const toggleGroupCollapsed = useCallback(
     (groupId: string) => update((prev) => toggleProjectGroupCollapsed(prev, groupId)),
     [update]
@@ -145,5 +151,6 @@ export const useProjectGroups = () => {
     moveGroup,
     setGroupCollapsed,
     toggleGroupCollapsed,
+    setNote,
   };
 };

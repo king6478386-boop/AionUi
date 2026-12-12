@@ -430,18 +430,18 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
                   trailing={trailing}
                 />
               )}
-              renderProject={(group, moveToGroupMenu) => {
+              renderProject={(group, projectExtras) => {
                 const projectMenu = (
                   <Menu
                     onClickMenuItem={(key) => {
                       if (key === 'archive') {
                         handleArchiveProject(group.displayName, group.conversations);
                       } else {
-                        moveToGroupMenu.onMenuItemClick(key);
+                        projectExtras.onMenuItemClick(key);
                       }
                     }}
                   >
-                    {moveToGroupMenu.node}
+                    {projectExtras.menuItems}
                     <Menu.Item key='archive'>
                       <span className='flex items-center gap-8px'>
                         <FolderClose theme='outline' size='14' />
@@ -458,11 +458,7 @@ const WorkspaceGroupedHistory: React.FC<WorkspaceGroupedHistoryProps> = ({
                       siderCollapsed={collapsed}
                       stickyHeader
                       stickyTop={28}
-                      header={
-                        <span className='text-14px font-[500] truncate flex-1 text-t-primary min-w-0'>
-                          {group.displayName}
-                        </span>
-                      }
+                      header={projectExtras.header}
                       trailing={
                         <span className='flex items-center gap-6px'>
                           <Tooltip content={t('conversation.history.newConversationInProject')} position='top'>

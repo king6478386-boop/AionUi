@@ -101,7 +101,11 @@
     "projectGroupDepthLimit": "分组最多嵌套 {{max}} 层",
     "moveToProjectGroup": "移动到分组",
     "removeFromProjectGroup": "移出分组",
-    "dropToRemoveFromProjectGroup": "拖到这里移出分组"
+    "dropToRemoveFromProjectGroup": "拖到这里移出分组",
+    "addProjectNote": "添加备注",
+    "editProjectNote": "编辑备注",
+    "projectNoteTitle": "「{{name}}」的备注",
+    "projectNotePlaceholder": "简单描述这个项目是做什么的（留空即删除备注）"
   },
   "historySearch": {
     "tooltip": "检索会话",

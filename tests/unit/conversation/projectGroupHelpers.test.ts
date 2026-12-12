@@ -7,6 +7,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PROJECT_GROUP_DEPTH,
+  MAX_PROJECT_NOTE_LENGTH,
   PROJECT_GROUPS_VERSION,
   assignProjectToGroup,
   buildProjectGroupTree,
@@ -18,9 +19,11 @@ import {
   flattenProjectGroups,
   getGroupDepth,
   moveProjectGroup,
+  normalizeProjectNote,
   parseProjectGroupState,
   renameProjectGroup,
   serializeProjectGroupState,
+  setProjectNote,
   toggleProjectGroupCollapsed,
 } from '@/renderer/pages/conversation/GroupedHistory/utils/projectGroupHelpers';
 import type {
@@ -270,5 +273,39 @@ describe('parseProjectGroupState', () => {
     );
     expect(state.assignments).toEqual({ '/p1': 'a' });
     expect(state.collapsedGroupIds).toEqual(['a']);
+  });
+});
+
+describe('project notes', () => {
+  it('normalizes whitespace and clamps length', () => {
+    expect(normalizeProjectNote('  a \n\t b  ')).toBe('a b');
+    expect(Array.from(normalizeProjectNote('笔'.repeat(MAX_PROJECT_NOTE_LENGTH + 20)))).toHaveLength(
+      MAX_PROJECT_NOTE_LENGTH
+    );
+  });
+
+  it('sets, replaces and clears notes without touching groups', () => {
+    const base = stateWith([group('a')], { '/p1': 'a' });
+    let state = setProjectNote(base, '/p1', ' Sidebar fork ');
+    expect(state.notes).toEqual({ '/p1': 'Sidebar fork' });
+    expect(state.groups).toBe(base.groups);
+    expect(setProjectNote(state, '/p1', 'Sidebar fork')).toBe(state);
+    state = setProjectNote(state, '/p1', 'Other');
+    expect(state.notes).toEqual({ '/p1': 'Other' });
+    state = setProjectNote(state, '/p1', '   ');
+    expect(state.notes).toEqual({});
+  });
+
+  it('keeps notes when the project is in a deleted group', () => {
+    const state = setProjectNote(stateWith([group('a')], { '/p1': 'a' }), '/p1', 'note');
+    expect(deleteProjectGroup(state, 'a').notes).toEqual({ '/p1': 'note' });
+  });
+
+  it('parses notes leniently and accepts older data without notes', () => {
+    const parsed = parseProjectGroupState(
+      JSON.stringify({ version: PROJECT_GROUPS_VERSION, notes: { '/p1': ' ok ', '/p2': '', '/p3': 5 } })
+    );
+    expect(parsed.notes).toEqual({ '/p1': 'ok' });
+    expect(parseProjectGroupState(JSON.stringify({ version: PROJECT_GROUPS_VERSION, groups: [] })).notes).toEqual({});
   });
 });

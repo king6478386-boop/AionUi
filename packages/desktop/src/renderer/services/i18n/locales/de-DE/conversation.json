@@ -101,7 +101,11 @@
     "projectGroupDepthLimit": "Groups can be nested up to {{max}} levels",
     "moveToProjectGroup": "Move to group",
     "removeFromProjectGroup": "Remove from group",
-    "dropToRemoveFromProjectGroup": "Drop here to remove from group"
+    "dropToRemoveFromProjectGroup": "Drop here to remove from group",
+    "addProjectNote": "Add note",
+    "editProjectNote": "Edit note",
+    "projectNoteTitle": "Note for \"{{name}}\"",
+    "projectNotePlaceholder": "Briefly describe what this project is for (leave empty to remove)"
   },
   "historySearch": {
     "tooltip": "Nachrichten durchsuchen",

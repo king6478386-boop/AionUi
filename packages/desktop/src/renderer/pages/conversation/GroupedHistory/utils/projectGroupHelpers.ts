@@ -17,6 +17,9 @@ export const PROJECT_GROUPS_VERSION = 1;
 /** Maximum nesting depth of groups (a root group has depth 1). */
 export const MAX_PROJECT_GROUP_DEPTH = 3;
 
+/** Maximum length of a project note. */
+export const MAX_PROJECT_NOTE_LENGTH = 100;
+
 export type ProjectGroup = {
   id: string;
   name: string;
@@ -31,6 +34,8 @@ export type ProjectGroupState = {
   assignments: Record<string, string>;
   /** Ids of collapsed groups (groups are expanded by default). */
   collapsedGroupIds: string[];
+  /** workspace path → short user note describing the project */
+  notes: Record<string, string>;
 };
 
 export type ProjectGroupTreeNode<P> = {
@@ -52,6 +57,7 @@ export const createEmptyProjectGroupState = (): ProjectGroupState => ({
   groups: [],
   assignments: {},
   collapsedGroupIds: [],
+  notes: {},
 });
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -181,7 +187,33 @@ export const parseProjectGroupState = (raw: string | null | undefined): ProjectG
     ? Array.from(new Set(parsed.collapsedGroupIds.filter((id): id is string => typeof id === 'string' && seen.has(id))))
     : [];
 
-  return { version: PROJECT_GROUPS_VERSION, groups, assignments, collapsedGroupIds };
+  // 7. Non-empty string notes only (older data has no `notes` field).
+  const notes: Record<string, string> = {};
+  if (isRecord(parsed.notes)) {
+    for (const [workspace, note] of Object.entries(parsed.notes)) {
+      const normalized = typeof note === 'string' ? normalizeProjectNote(note) : '';
+      if (workspace && normalized) notes[workspace] = normalized;
+    }
+  }
+
+  return { version: PROJECT_GROUPS_VERSION, groups, assignments, collapsedGroupIds, notes };
+};
+
+/** Collapse whitespace/newlines and clamp to {@link MAX_PROJECT_NOTE_LENGTH} characters. */
+export const normalizeProjectNote = (note: string): string =>
+  Array.from(note.replace(/\s+/g, ' ').trim()).slice(0, MAX_PROJECT_NOTE_LENGTH).join('').trim();
+
+/** Set a project's note; an empty note removes it. Notes are kept even while the project has no conversations. */
+export const setProjectNote = (state: ProjectGroupState, workspace: string, note: string): ProjectGroupState => {
+  const normalized = normalizeProjectNote(note);
+  if ((state.notes[workspace] ?? '') === normalized) return state;
+  const notes = { ...state.notes };
+  if (normalized) {
+    notes[workspace] = normalized;
+  } else {
+    delete notes[workspace];
+  }
+  return { ...state, notes };
 };
 
 export const serializeProjectGroupState = (state: ProjectGroupState): string => JSON.stringify(state);

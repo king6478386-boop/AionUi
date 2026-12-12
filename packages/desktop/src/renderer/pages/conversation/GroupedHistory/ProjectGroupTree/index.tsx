@@ -16,7 +16,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { Menu, Modal, Tooltip } from '@arco-design/web-react';
-import { Check, FolderClose, FolderPlus, Plus, Right } from '@icon-park/react';
+import { Check, FolderClose, FolderPlus, Notes, Plus, Right } from '@icon-park/react';
 import classNames from 'classnames';
 import React, { useCallback, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useProjectGroups } from '../hooks/useProjectGroups';
 import {
+  MAX_PROJECT_NOTE_LENGTH,
   buildProjectGroupTree,
   canCreateProjectGroup,
   canMoveProjectGroup,
@@ -32,14 +33,17 @@ import {
 import type { ProjectGroup, ProjectGroupTreeNode } from '../utils/projectGroupHelpers';
 import DraggableProject from './DraggableProject';
 import GroupHeaderRow from './GroupHeaderRow';
-import GroupNameModal from './GroupNameModal';
-import type { MoveToGroupMenu, ProjectGroupDragData, ProjectGroupDropData, ProjectGroupTreeProject } from './types';
+import ProjectTitle from './ProjectTitle';
+import TextInputModal from './TextInputModal';
+import type { ProjectGroupDragData, ProjectGroupDropData, ProjectGroupTreeProject, ProjectRenderExtras } from './types';
 
-export type { MoveToGroupMenu } from './types';
+export type { ProjectRenderExtras } from './types';
 
 const MOVE_KEY_PREFIX = 'move-to-group:';
 const MOVE_KEY_NEW = 'move-to-group-new';
 const MOVE_KEY_REMOVE = 'move-to-group-remove';
+const NOTE_KEY = 'edit-project-note';
+const MAX_GROUP_NAME_LENGTH = 64;
 /** Menu indentation per group depth (static classes so UnoCSS can pick them up). */
 const MENU_DEPTH_INDENT = ['', 'ps-12px', 'ps-24px', 'ps-36px'];
 /** Re-measure drop targets during a drag: the "remove from group" zone appears only once a drag starts. */
@@ -48,7 +52,8 @@ const DND_MEASURING = { droppable: { strategy: MeasuringStrategy.Always } };
 type NameModalState =
   | { mode: 'create'; parentId: string | null }
   | { mode: 'createWithProject'; workspace: string }
-  | { mode: 'rename'; group: ProjectGroup };
+  | { mode: 'rename'; group: ProjectGroup }
+  | { mode: 'note'; workspace: string; displayName: string };
 
 type ProjectGroupTreeProps<P extends ProjectGroupTreeProject> = {
   /** Projects ordered by recency. */
@@ -62,8 +67,8 @@ type ProjectGroupTreeProps<P extends ProjectGroupTreeProject> = {
   dragDisabled: boolean;
   /** Render the section label; `trailing` holds the "new group" button. */
   renderSectionLabel: (trailing: React.ReactNode) => React.ReactNode;
-  /** Render one project, given the "move to group" submenu for its action menu. */
-  renderProject: (project: P, moveToGroupMenu: MoveToGroupMenu) => React.ReactNode;
+  /** Render one project, given its header (name + note) and extra action-menu items. */
+  renderProject: (project: P, extras: ProjectRenderExtras) => React.ReactNode;
 };
 
 const RootDropZone: React.FC<{ enabled: boolean; hint: string | null; children: React.ReactNode }> = ({
@@ -116,6 +121,7 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
     moveGroup,
     setGroupCollapsed,
     toggleGroupCollapsed,
+    setNote,
   } = useProjectGroups();
   const [nameModal, setNameModal] = useState<NameModalState | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ProjectGroup | null>(null);
@@ -141,7 +147,9 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
 
   const handleNameModalOk = (name: string) => {
     if (!nameModal) return;
-    if (nameModal.mode === 'rename') {
+    if (nameModal.mode === 'note') {
+      setNote(nameModal.workspace, name);
+    } else if (nameModal.mode === 'rename') {
       renameGroup(nameModal.group.id, name);
     } else if (nameModal.mode === 'createWithProject') {
       createGroupWithProject(name, nameModal.workspace);
@@ -155,16 +163,27 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
 
   const nameModalTitle = (() => {
     if (!nameModal) return '';
+    if (nameModal.mode === 'note') return t('conversation.history.projectNoteTitle', { name: nameModal.displayName });
     if (nameModal.mode === 'rename') return t('conversation.history.renameProjectGroup');
     if (nameModal.mode === 'create' && nameModal.parentId) return t('conversation.history.newProjectSubgroup');
     return t('conversation.history.newProjectGroup');
   })();
 
-  // ---- Move-to-group submenu for project menus ---------------------------------
+  // ---- Per-project header and menu items -------------------------------------------
 
-  const buildMoveToGroupMenu = (workspace: string): MoveToGroupMenu => {
+  const buildProjectExtras = (project: P): ProjectRenderExtras => {
+    const { workspace } = project;
+    const note = state.notes[workspace] ?? '';
     const currentGroupId = getAssignedGroupId(workspace);
-    const node = (
+    const noteItem = (
+      <Menu.Item key={NOTE_KEY}>
+        <span className='flex items-center gap-8px'>
+          <Notes theme='outline' size='14' />
+          {note ? t('conversation.history.editProjectNote') : t('conversation.history.addProjectNote')}
+        </span>
+      </Menu.Item>
+    );
+    const moveSubMenu = (
       <Menu.SubMenu
         key='move-to-group'
         title={
@@ -194,6 +213,10 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
       </Menu.SubMenu>
     );
     const onMenuItemClick = (key: string): boolean => {
+      if (key === NOTE_KEY) {
+        setNameModal({ mode: 'note', workspace, displayName: project.displayName });
+        return true;
+      }
       if (key === MOVE_KEY_NEW) {
         setNameModal({ mode: 'createWithProject', workspace });
         return true;
@@ -208,7 +231,11 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
       }
       return false;
     };
-    return { node, onMenuItemClick };
+    return {
+      menuItems: [noteItem, moveSubMenu],
+      onMenuItemClick,
+      header: <ProjectTitle name={project.displayName} note={note} />,
+    };
   };
 
   // ---- Drag & drop ---------------------------------------------------------------
@@ -254,7 +281,7 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
 
   const renderProjectItem = (project: P) => (
     <DraggableProject key={project.workspace} workspace={project.workspace} disabled={!dragEnabled}>
-      {renderProject(project, buildMoveToGroupMenu(project.workspace))}
+      {renderProject(project, buildProjectExtras(project))}
     </DraggableProject>
   );
 
@@ -316,11 +343,28 @@ const ProjectGroupTree = <P extends ProjectGroupTreeProject>({
 
   return (
     <>
-      <GroupNameModal
+      <TextInputModal
         visible={nameModal !== null}
         title={nameModalTitle}
-        okText={nameModal?.mode === 'rename' ? t('conversation.history.saveName') : t('common.create')}
-        initialName={nameModal?.mode === 'rename' ? nameModal.group.name : ''}
+        okText={
+          nameModal?.mode === 'rename' || nameModal?.mode === 'note'
+            ? t('conversation.history.saveName')
+            : t('common.create')
+        }
+        placeholder={
+          nameModal?.mode === 'note'
+            ? t('conversation.history.projectNotePlaceholder')
+            : t('conversation.history.projectGroupNamePlaceholder')
+        }
+        maxLength={nameModal?.mode === 'note' ? MAX_PROJECT_NOTE_LENGTH : MAX_GROUP_NAME_LENGTH}
+        allowEmpty={nameModal?.mode === 'note'}
+        initialValue={
+          nameModal?.mode === 'rename'
+            ? nameModal.group.name
+            : nameModal?.mode === 'note'
+              ? (state.notes[nameModal.workspace] ?? '')
+              : ''
+        }
         onOk={handleNameModalOk}
         onCancel={() => setNameModal(null)}
       />

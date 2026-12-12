@@ -8,35 +8,41 @@ import { Input, Modal } from '@arco-design/web-react';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-const MAX_GROUP_NAME_LENGTH = 64;
-
-type GroupNameModalProps = {
+type TextInputModalProps = {
   visible: boolean;
   title: string;
   okText: string;
-  initialName?: string;
-  onOk: (name: string) => void;
+  placeholder: string;
+  maxLength: number;
+  initialValue?: string;
+  /** Allow confirming an empty value (e.g. to clear a note). */
+  allowEmpty?: boolean;
+  onOk: (value: string) => void;
   onCancel: () => void;
 };
 
-/** Small modal asking for a project group name (create / rename). */
-const GroupNameModal: React.FC<GroupNameModalProps> = ({
+/** Small single-line input modal used for group names and project notes. */
+const TextInputModal: React.FC<TextInputModalProps> = ({
   visible,
   title,
   okText,
-  initialName = '',
+  placeholder,
+  maxLength,
+  initialValue = '',
+  allowEmpty = false,
   onOk,
   onCancel,
 }) => {
   const { t } = useTranslation();
-  const [name, setName] = useState(initialName);
+  const [value, setValue] = useState(initialValue);
 
   useEffect(() => {
-    if (visible) setName(initialName);
-  }, [visible, initialName]);
+    if (visible) setValue(initialValue);
+  }, [visible, initialValue]);
 
+  const canSubmit = allowEmpty || value.trim().length > 0;
   const handleOk = () => {
-    if (name.trim()) onOk(name.trim());
+    if (canSubmit) onOk(value.trim());
   };
 
   return (
@@ -47,7 +53,7 @@ const GroupNameModal: React.FC<GroupNameModalProps> = ({
       onCancel={onCancel}
       okText={okText}
       cancelText={t('conversation.history.cancelEdit')}
-      okButtonProps={{ disabled: !name.trim() }}
+      okButtonProps={{ disabled: !canSubmit }}
       style={{ borderRadius: '12px' }}
       alignCenter
       unmountOnExit
@@ -55,15 +61,16 @@ const GroupNameModal: React.FC<GroupNameModalProps> = ({
     >
       <Input
         autoFocus
-        value={name}
-        onChange={setName}
+        value={value}
+        onChange={setValue}
         onPressEnter={handleOk}
-        placeholder={t('conversation.history.projectGroupNamePlaceholder')}
-        maxLength={MAX_GROUP_NAME_LENGTH}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        showWordLimit={maxLength > 64}
         allowClear
       />
     </Modal>
   );
 };
 
-export default GroupNameModal;
+export default TextInputModal;

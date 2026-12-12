@@ -101,7 +101,11 @@
     "projectGroupDepthLimit": "分組最多巢狀 {{max}} 層",
     "moveToProjectGroup": "移動到分組",
     "removeFromProjectGroup": "移出分組",
-    "dropToRemoveFromProjectGroup": "拖到這裡移出分組"
+    "dropToRemoveFromProjectGroup": "拖到這裡移出分組",
+    "addProjectNote": "新增備註",
+    "editProjectNote": "編輯備註",
+    "projectNoteTitle": "「{{name}}」的備註",
+    "projectNotePlaceholder": "簡單描述這個專案是做什麼的（留空即刪除備註）"
   },
   "historySearch": {
     "tooltip": "搜尋訊息",
